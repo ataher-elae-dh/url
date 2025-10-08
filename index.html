@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BD LINK</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+
+  <h2 class="text-center text-2xl font-bold mt-6">BD Link</h2>
+
+  <div class="max-w-lg mx-auto p-4 mt-8 bg-white shadow-lg rounded-lg">
+    <!-- Loading text -->
+    <p id="loading" class="text-center text-gray-500">Loading...</p>
+
+
+    <!-- Story container (hidden initially) -->
+    <div id="story-container" class="hidden p-3 bg-gray-50 border rounded-md shadow-sm text-center">
+      <strong id="story-title" class="text-gray-900 text-lg"></strong>
+      <p id="story-url" class="mt-1">
+        <a id="story-link" href="#" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline break-words"></a>
+      </p>
+      <p id="story-description" class="text-gray-600 mt-1"></p>
+    </div>
+  </div>
+
+  <script>
+    async function fetchStory() {
+      try {
+        const res = await fetch("https://qr-code-api-server.vercel.app/Story");
+        const data = await res.json();
+
+        window.location.replace(data.url)
+
+        // Hide loading text
+        document.getElementById('loading').style.display = 'none';
+
+        // Fill in story data
+        document.getElementById('story-title').textContent = data.name || "No title";
+        if (data.url) {
+          document.getElementById('story-link').textContent = data.url;
+          document.getElementById('story-link').href = data.url;
+        } else {
+          document.getElementById('story-url').style.display = 'none';
+        }
+        document.getElementById('story-description').textContent = data.description || "No description";
+
+        // Show story container
+        document.getElementById('story-container').classList.remove('hidden');
+
+      } catch (error) {
+        console.error("Error fetching story:", error);
+        document.getElementById('loading').textContent = "Failed to load story.";
+      }
+    }
+
+    // Fetch story on page load
+    window.addEventListener('DOMContentLoaded', fetchStory);
+  </script>
+
+</body>
+</html>
